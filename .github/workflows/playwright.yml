@@ -1,9 +1,9 @@
 name: Playwright Regression Pipeline
 on:
   push:
-    branches: [ main, master ]
+    branches: [ saucedemo-playwright-javascript ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ saucedemo-playwright-javascript ]
 jobs:
   test:
     timeout-minutes: 60
