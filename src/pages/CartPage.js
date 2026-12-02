@@ -1,4 +1,4 @@
-class CartPage {
+export class CartPage {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -12,5 +12,3 @@ class CartPage {
     await this.checkoutButton.click();
   }
 }
-
-module.exports = { CartPage };

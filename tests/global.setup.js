@@ -1,23 +1,13 @@
-const { test: setup } = require('@playwright/test');
-const { LoginPage } = require('../src/pages/LoginPage');
-const fs = require('fs');
-const path = require('path');
-const testData = require('../test-data/users.json');
+import { test as setup, expect } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import { LoginPage } from '../src/pages/LoginPage.js';
+import { validUser } from '../test-data/users.js';
 
-const authFile = path.join(__dirname, '../.auth/user.json');
-
-setup('authenticate user session', async ({ page }) => {
-  const loginPage = new LoginPage(page);
+setup('save a signed-in SauceDemo session', async ({ page }) => {
+  let loginPage = new LoginPage(page);
   await loginPage.goto();
-  await loginPage.login(testData.validUser.username, testData.validUser.password);
-  
-  await page.waitForURL('**/inventory.html');
-  
-  // Ensure storage state directory exists
-  const dir = path.dirname(authFile);
-  if (!fs.existsSync(dir)){
-    fs.mkdirSync(dir, { recursive: true });
-  }
-  
-  await page.context().storageState({ path: authFile });
+  await loginPage.login(validUser.username, validUser.password);
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+  await mkdir('.auth', { recursive: true });
+  await page.context().storageState({ path: '.auth/user.json' });
 });

@@ -1,36 +1,29 @@
-const { test, expect } = require('../src/fixtures/customFixtures');
-const testData = require('../test-data/users.json');
+import { test, expect } from '../src/fixtures/customFixtures.js';
+import { checkoutData } from '../test-data/users.js';
 
-test.describe('E2E Commerce Flows', () => {
-  test.beforeEach(async ({ page }) => {
-    // Automatically reuses saved session state configured in playwright.config.js
-    await page.goto('/inventory.html');
-  });
+// Include browser startup and the multi-page cart setup in the checkout time budget.
+test.describe.configure({ timeout: 60_000 });
 
-  test('should sort products and complete standard checkout', async ({ inventoryPage, cartPage, checkoutPage }) => {
-    // 1. Validate sorting mechanism
-    await inventoryPage.selectSortOption('lohi');
-    const lowestPrice = await inventoryPage.getFirstItemPrice();
-    
-    await inventoryPage.selectSortOption('hilo');
-    const highestPrice = await inventoryPage.getFirstItemPrice();
-    
-    expect(highestPrice).toBeGreaterThan(lowestPrice);
+test.beforeEach(async ({ page, inventoryPage, cartPage }) => {
+  await page.goto('/inventory.html');
+  await inventoryPage.addItemToCart('Sauce Labs Backpack');
+  await inventoryPage.shoppingCartLink.click();
+  await cartPage.proceedToCheckout();
+});
 
-    // 2. Complete purchase journey
-    await inventoryPage.addItemToCart('Sauce Labs Backpack');
-    await expect(inventoryPage.shoppingCartBadge).toHaveText('1');
-    await inventoryPage.shoppingCartLink.click();
+test('completes a checkout with the expected order total @smoke', async ({ checkoutPage }) => {
+  await checkoutPage.fillInformation(checkoutData.firstName, checkoutData.lastName, checkoutData.postalCode);
+  await expect(checkoutPage.orderItems).toHaveCount(1);
+  await expect(checkoutPage.orderItems).toContainText('Sauce Labs Backpack');
+  await expect(checkoutPage.subtotal).toHaveText('Item total: $29.99');
+  await expect(checkoutPage.tax).toHaveText('Tax: $2.40');
+  await expect(checkoutPage.total).toHaveText('Total: $32.39');
+  await checkoutPage.completeOrder();
+  await expect(checkoutPage.completeHeader).toHaveText('Thank you for your order!');
+});
 
-    await cartPage.proceedToCheckout();
-    
-    await checkoutPage.fillInformation(
-      testData.checkoutData.firstName,
-      testData.checkoutData.lastName,
-      testData.checkoutData.postalCode
-    );
-    
-    await checkoutPage.completeOrder();
-    await expect(checkoutPage.completeHeader).toHaveText('Thank you for your order!');
-  });
+test('requires a postal code before checkout can continue', async ({ checkoutPage, page }) => {
+  await checkoutPage.fillInformation(checkoutData.firstName, checkoutData.lastName, '');
+  await expect(checkoutPage.errorMessage).toHaveText('Error: Postal Code is required');
+  await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
 });

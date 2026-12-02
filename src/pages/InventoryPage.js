@@ -1,9 +1,6 @@
-class InventoryPage {
-  /**
-   * @param {import('@playwright/test').Page} page
-   */
+export class InventoryPage {
+  /** @param {import('@playwright/test').Page} page */
   constructor(page) {
-    this.page = page;
     this.productSortSelect = page.locator('[data-test="product-sort-container"]');
     this.inventoryItems = page.locator('[data-test="inventory-item"]');
     this.shoppingCartBadge = page.locator('[data-test="shopping-cart-badge"]');
@@ -11,19 +8,16 @@ class InventoryPage {
   }
 
   async addItemToCart(itemName) {
-    const itemLocator = this.inventoryItems.filter({ hasText: itemName });
-    await itemLocator.locator('button.btn_inventory').click();
+    let item = this.inventoryItems.filter({ hasText: itemName });
+    await item.getByRole('button', { name: 'Add to cart' }).click();
   }
 
   async selectSortOption(value) {
     await this.productSortSelect.selectOption(value);
   }
 
-  async getFirstItemPrice() {
-    const firstItem = this.inventoryItems.first();
-    const priceText = await firstItem.locator('.inventory_item_price').innerText();
-    return parseFloat(priceText.replace('$', ''));
+  async getItemPrices() {
+    let priceText = await this.inventoryItems.locator('.inventory_item_price').allTextContents();
+    return priceText.map(text => Number(text.replace('$', '')));
   }
 }
-
-module.exports = { InventoryPage };

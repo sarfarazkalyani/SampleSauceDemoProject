@@ -1,40 +1,33 @@
-# Production-Ready Playwright JavaScript Framework
+# SauceDemo Playwright Portfolio
 
-[![Playwright Regression Pipeline](https://github.com/sarfarazkalyani/SampleSauceDemoProject/actions/workflows/playwright.yml/badge.svg)](https://github.com/sarfarazkalyani/SampleSauceDemoProject/actions)
+A JavaScript Playwright project covering real SauceDemo browser flows and a local orders demo for HTTP API, API-to-UI, iframe, and network tests. The orders demo is a separate app with in-memory data.
 
-An enterprise automation engine modeling modular architecture, asynchronous API interception footprints, and state preservation mechanics using vanilla JavaScript.
+## Run locally
 
-## 🚀 Architectural Mechanics Implemented
-* **Modular Page Objects (POM):** Complete structural decoupling between locators and runtime script logic.
-* **Storage State Reuse:** Reuses authentication footings via global hook execution maps to cut execution loops.
-* **Extended Custom Fixtures:** Eliminates inline hook boilerplate code by directly passing runtime page drivers.
-* **Multi-Environment Control:** Manages datasets globally via JSON schema configuration matrices.
-* **Resilient Network Layer Control:** Simulates server interruptions and edge state anomalies via `page.route()`.
+Requires Node.js 20 or later.
 
-## ⚙️ Prerequisites
-* **Node.js:** v18.x or higher
-
-## 📥 Getting Started
-```bash
-# Clone the repository
-git clone https://github.com/sarfarazkalyani/SampleSauceDemoProject.git
-cd SampleSauceDemoProject
-
-# Install clean engine dependencies
+```sh
 npm ci
-
-# Download system-native browser runtimes
-npx playwright install --with-deps
-```
-
-## 🛠️ Testing Command Protocols
-```bash
-# Run all configurations simultaneously in parallel headless execution
+npx playwright install
 npm test
-
-# Launch interactive UI engine console
-npm run test:ui
-
-# Execute test suite using a headed graphic viewport
-npm run test:headed
 ```
+
+| Command | Coverage |
+| --- | --- |
+| `npm run test:sauce` | SauceDemo sign-in, inventory, cart, checkout, session isolation, logout, and the X popup |
+| `npm run test:smoke` | Sign-in and checkout smoke tests, with checkout on Chromium, Firefox, and WebKit |
+| `npm run test:api` | Order creation, retrieval, cancellation, JSON validation, and 400/404 responses |
+| `npm run test:orders` | API-to-UI order lifecycle, receipt iframe, and network failure and recovery |
+| `npm run test:ui` | Playwright UI mode |
+| `npx playwright show-report` | HTML report and links to recorded traces |
+
+The SauceDemo suite needs access to www.saucedemo.com. Playwright starts the orders demo on port 4317. The API suite needs no browser or external service. The browser-based orders suite runs on Chromium. To use a locally installed Chrome, set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` before running the Chromium projects.
+
+## Start here
+
+- [Hybrid order test](tests/orders-hybrid.spec.js) creates an order over HTTP, checks the order and embedded receipt, cancels through the browser, inspects the browser request, and confirms the change over HTTP.
+- [Network tests](tests/orders-network.spec.js) stub empty and error responses, abort a connection, verify retry recovery, and use `route.fetch()` to modify a real response.
+- [SauceDemo browser tests](tests/sauce-browser.spec.js) demonstrate storage state, context isolation, logout, and popup handling. The popup test verifies the X destination without depending on the third-party response.
+- [Order fixtures](src/fixtures/orderFixtures.js) create a unique order for each test that needs one and delete it in teardown. SauceDemo setup writes authenticated browser state to the ignored `.auth/` directory, and the sign-in suite uses fresh contexts.
+
+GitHub Actions runs the suites and uploads the HTML report. Failure traces and screenshots are linked from the report. The source uses JavaScript ES modules with named imports and modern Node.js syntax.

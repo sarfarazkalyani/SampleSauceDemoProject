@@ -1,10 +1,10 @@
-const base = require('@playwright/test');
-const { LoginPage } = require('../pages/LoginPage');
-const { InventoryPage } = require('../pages/InventoryPage');
-const { CartPage } = require('../pages/CartPage');
-const { CheckoutPage } = require('../pages/CheckoutPage');
+import { test as base, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage.js';
+import { InventoryPage } from '../pages/InventoryPage.js';
+import { CartPage } from '../pages/CartPage.js';
+import { CheckoutPage } from '../pages/CheckoutPage.js';
 
-const test = base.test.extend({
+export let test = base.extend({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },
@@ -19,4 +19,4 @@ const test = base.test.extend({
   },
 });
 
-module.exports = { test, expect: base.expect };
+export { expect };

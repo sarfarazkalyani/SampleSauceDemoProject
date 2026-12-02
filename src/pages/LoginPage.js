@@ -1,4 +1,4 @@
-class LoginPage {
+export class LoginPage {
   /**
    * @param {import('@playwright/test').Page} page
    */
@@ -20,5 +20,3 @@ class LoginPage {
     await this.loginButton.click();
   }
 }
-
-module.exports = { LoginPage };
