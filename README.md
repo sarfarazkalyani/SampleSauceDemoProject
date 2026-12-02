@@ -1,5 +1,9 @@
 # SauceDemo Playwright Portfolio
 
+[![JavaScript Playwright CI](https://github.com/sarfarazkalyani/SampleSauceDemoProject/actions/workflows/playwright.yml/badge.svg?branch=saucedemo-playwright-javascript&event=push)](https://github.com/sarfarazkalyani/SampleSauceDemoProject/actions/workflows/playwright.yml?query=branch%3Asaucedemo-playwright-javascript+event%3Apush)
+
+[View interactive test report](https://sarfarazkalyani.github.io/SampleSauceDemoProject/javascript/) · [TypeScript version](https://github.com/sarfarazkalyani/SampleSauceDemoProject/tree/saucedemo-playwright-typescript)
+
 A JavaScript Playwright project covering real SauceDemo browser flows and a local orders demo for HTTP API, API-to-UI, iframe, and network tests. The orders demo is a separate app with in-memory data.
 
 ## Run locally
@@ -30,4 +34,4 @@ The SauceDemo suite needs access to www.saucedemo.com. Playwright starts the ord
 - [SauceDemo browser tests](tests/sauce-browser.spec.js) demonstrate storage state, context isolation, logout, and popup handling. The popup test verifies the X destination without depending on the third-party response.
 - [Order fixtures](src/fixtures/orderFixtures.js) create a unique order for each test that needs one and delete it in teardown. SauceDemo setup writes authenticated browser state to the ignored `.auth/` directory, and the sign-in suite uses fresh contexts.
 
-GitHub Actions runs the suites and uploads the HTML report. Failure traces and screenshots are linked from the report. The source uses JavaScript ES modules with named imports and modern Node.js syntax.
+GitHub Actions uploads an HTML report for each run. GitHub Pages displays the latest available report from a successful push to this branch. To inspect a failed run, download its `playwright-report` artifact from the run summary. The source uses JavaScript ES modules with named imports and modern Node.js syntax.

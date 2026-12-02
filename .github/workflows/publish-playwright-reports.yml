@@ -1,0 +1,83 @@
+name: Publish Playwright reports
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Playwright Regression Pipeline]
+    types: [completed]
+    branches: [saucedemo-playwright-javascript, saucedemo-playwright-typescript]
+
+concurrency:
+  group: playwright-report-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Collect the latest successful report for each branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          mkdir -p site
+          for language in javascript typescript; do
+            branch="saucedemo-playwright-${language}"
+            path="site/${language}"
+            mkdir -p "$path"
+
+            # Only publish reports produced by successful pushes to the two portfolio branches.
+            runs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/playwright.yml/runs" \
+              -f branch="$branch" -f event=push -f status=success -F per_page=20 \
+              --jq '.workflow_runs[].id')
+            for run in $runs; do
+              available=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
+                --jq '.artifacts[] | select(.name == "playwright-report" and .expired == false) | .id')
+              if [[ -n "$available" ]]; then
+                gh run download "$run" --repo "$GITHUB_REPOSITORY" --name playwright-report --dir "$path"
+                test -s "$path/index.html"
+                break
+              fi
+            done
+
+            if [[ ! -f "$path/index.html" ]]; then
+              printf '%s\n' '<!doctype html><html lang="en"><title>Report unavailable</title><h1>Report unavailable</h1><p>No recent successful push report is available for this branch.</p></html>' > "$path/index.html"
+            fi
+          done
+
+          cat > site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <meta charset="utf-8">
+          <title>SauceDemo Playwright reports</title>
+          <h1>SauceDemo Playwright reports</h1>
+          <ul>
+            <li><a href="javascript/">JavaScript report</a></li>
+            <li><a href="typescript/">TypeScript report</a></li>
+          </ul>
+          </html>
+          HTML
+
+      - name: Upload the report site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy the report site
+        id: deploy
+        uses: actions/deploy-pages@v4
