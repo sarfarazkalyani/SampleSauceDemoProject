@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "noEmitOnError": true,
+    "rootDir": "demo-orders",
+    "outDir": ".orders-build"
+  },
+  "include": ["demo-orders/**/*.ts"]
+}

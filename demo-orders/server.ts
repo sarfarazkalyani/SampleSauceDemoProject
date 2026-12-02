@@ -1,21 +1,24 @@
 import { createServer } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { URL } from 'node:url';
+import type { Order, OrderItem } from './orderTypes.js';
 
-let orderPage = await readFile(new URL('./orders.html', import.meta.url));
-let orders = new Map();
+let orderPage = await readFile(new URL('../demo-orders/orders.html', import.meta.url));
+let browserScript = await readFile(new URL('./orders.js', import.meta.url));
+let orders = new Map<string, Order>();
 let catalog = new Map([
   ['backpack', { name: 'Backpack', unitPrice: 2999 }],
   ['bottle', { name: 'Water Bottle', unitPrice: 999 }],
 ]);
 
-function json(response, status, body) {
+function json(response: ServerResponse, status: number, body: unknown) {
   response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   response.end(JSON.stringify(body));
 }
 
-async function readJson(request) {
+async function readJson(request: IncomingMessage): Promise<unknown> {
   let body = '';
   request.setEncoding('utf8');
   for await (let chunk of request) {
@@ -25,25 +28,35 @@ async function readJson(request) {
   return JSON.parse(body);
 }
 
-function orderItems(items) {
+function orderItems(items: unknown): OrderItem[] | null {
   if (!Array.isArray(items) || items.length === 0 || items.length > 100) return null;
-  let lines = [];
-  for (let item of items) {
-    let product = catalog.get(item?.productId);
-    if (!product || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100) {
+  let lines: OrderItem[] = [];
+  for (let item of items as unknown[]) {
+    if (!item || typeof item !== 'object' || !('productId' in item) || !('quantity' in item)) {
       return null;
     }
-    lines.push({ productId: item.productId, ...product, quantity: item.quantity });
+    let { productId, quantity } = item;
+    if (typeof productId !== 'string' || typeof quantity !== 'number') return null;
+    let product = catalog.get(productId);
+    if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+      return null;
+    }
+    lines.push({ productId, ...product, quantity });
   }
   return lines;
 }
 
-async function handle(request, response) {
-  let { pathname, searchParams } = new URL(request.url, 'http://127.0.0.1');
+async function handle(request: IncomingMessage, response: ServerResponse) {
+  let { pathname, searchParams } = new URL(request.url ?? '', 'http://127.0.0.1');
   let { method } = request;
   if (method === 'GET' && (pathname === '/' || pathname === '/orders')) {
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return response.end(orderPage);
+  }
+
+  if (pathname === '/orders.js' && method === 'GET') {
+    response.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+    return response.end(browserScript);
   }
 
   if (pathname === '/api/orders' && method === 'GET') {
@@ -53,17 +66,17 @@ async function handle(request, response) {
 
   if (pathname === '/api/orders' && method === 'POST') {
     let body = await readJson(request).catch(() => null);
-    let items = orderItems(body?.items);
+    let items = orderItems(body && typeof body === 'object' && 'items' in body ? body.items : undefined);
     if (!items) return json(response, 400, { code: 'INVALID_ITEMS' });
     let total = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-    let order = { id: randomUUID(), items, total, status: 'pending' };
+    let order: Order = { id: randomUUID(), items, total, status: 'pending' };
     orders.set(order.id, order);
     return json(response, 201, order);
   }
 
   let match = pathname.match(/^\/api\/orders\/([\w-]+)(\/receipt)?$/);
   let order = match && orders.get(match[1]);
-  if (!order) return json(response, 404, { code: 'ORDER_NOT_FOUND' });
+  if (!match || !order) return json(response, 404, { code: 'ORDER_NOT_FOUND' });
 
   if (method === 'GET' && match[2]) {
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -81,7 +94,9 @@ async function handle(request, response) {
   }
   if (method === 'PATCH' && !match[2]) {
     let body = await readJson(request).catch(() => null);
-    if (body?.status !== 'cancelled') return json(response, 400, { code: 'INVALID_STATUS' });
+    if (!body || typeof body !== 'object' || !('status' in body) || body.status !== 'cancelled') {
+      return json(response, 400, { code: 'INVALID_STATUS' });
+    }
     order.status = 'cancelled';
     return json(response, 200, order);
   }

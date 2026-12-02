@@ -4,7 +4,14 @@ import { InventoryPage } from '../pages/InventoryPage.js';
 import { CartPage } from '../pages/CartPage.js';
 import { CheckoutPage } from '../pages/CheckoutPage.js';
 
-export let test = base.extend({
+interface SauceFixtures {
+  loginPage: LoginPage;
+  inventoryPage: InventoryPage;
+  cartPage: CartPage;
+  checkoutPage: CheckoutPage;
+}
+
+export let test = base.extend<SauceFixtures>({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },

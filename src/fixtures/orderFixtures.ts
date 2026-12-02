@@ -1,12 +1,14 @@
 import { test as base, expect } from '@playwright/test';
 
-export let sampleItems = [{ productId: 'backpack', quantity: 2 }];
+import type { Order, OrderItemInput } from '../../demo-orders/orderTypes.js';
 
-export let test = base.extend({
+export let sampleItems: OrderItemInput[] = [{ productId: 'backpack', quantity: 2 }];
+
+export let test = base.extend<{ order: Order }>({
   order: async ({ request }, use) => {
     let response = await request.post('/api/orders', { data: { items: sampleItems } });
     expect(response.status()).toBe(201);
-    let order = await response.json();
+    let order: Order = await response.json();
     try {
       await use(order);
     } finally {

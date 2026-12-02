@@ -5,7 +5,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('sorts the full inventory by price in both directions', async ({ inventoryPage }) => {
-  for (let [option, compare] of [['lohi', (a, b) => a - b], ['hilo', (a, b) => b - a]]) {
+  let sortCases: ['lohi' | 'hilo', (first: number, second: number) => number][] = [
+    ['lohi', (first, second) => first - second],
+    ['hilo', (first, second) => second - first],
+  ];
+  for (let [option, compare] of sortCases) {
     await inventoryPage.selectSortOption(option);
     let prices = await inventoryPage.getItemPrices();
     expect(prices.length).toBeGreaterThan(1);

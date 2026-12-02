@@ -19,7 +19,7 @@ test('creates through the API, verifies the receipt iframe, and cancels through 
   await test.step('Inspect the browser cancellation and verify it persisted through the API', async () => {
     let path = `/api/orders/${order.id}`;
     // Capture what the UI sends, then forward the real cancellation.
-    let intercepted = [];
+    let intercepted: { path: string; body: unknown }[] = [];
     await page.route(`**${path}`, async route => {
       let browserRequest = route.request();
       if (browserRequest.method() === 'PATCH') {

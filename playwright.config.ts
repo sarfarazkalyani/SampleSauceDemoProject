@@ -17,28 +17,28 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
-    { name: 'setup', testMatch: 'global.setup.js', use: { ...sauce, ...chromium } },
+    { name: 'setup', testMatch: 'global.setup.ts', use: { ...sauce, ...chromium } },
     // Login cases use fresh sessions. Authenticated projects load the saved state.
-    { name: 'sauce-login', testMatch: 'login.spec.js', use: { ...sauce, ...chromium } },
-    ...[
-      ['chromium', chromium],
-      ['firefox', devices['Desktop Firefox']],
-      ['webkit', devices['Desktop Safari']],
-    ].map(([name, browser]) => ({
+    { name: 'sauce-login', testMatch: 'login.spec.ts', use: { ...sauce, ...chromium } },
+    ...Object.entries({
+      chromium,
+      firefox: devices['Desktop Firefox'],
+      webkit: devices['Desktop Safari'],
+    }).map(([name, browser]) => ({
       name,
-      testMatch: ['inventory.spec.js', 'e2e-checkout.spec.js', 'sauce-browser.spec.js'],
+      testMatch: ['inventory.spec.ts', 'e2e-checkout.spec.ts', 'sauce-browser.spec.ts'],
       dependencies: ['setup'],
       use: { ...sauce, ...browser, storageState: authFile },
     })),
-    { name: 'orders-api', testMatch: 'orders-api.spec.js', use: { baseURL: ordersURL } },
+    { name: 'orders-api', testMatch: 'orders-api.spec.ts', use: { baseURL: ordersURL } },
     {
       name: 'orders-browser',
-      testMatch: ['orders-hybrid.spec.js', 'orders-network.spec.js'],
+      testMatch: ['orders-hybrid.spec.ts', 'orders-network.spec.ts'],
       use: { ...chromium, baseURL: ordersURL },
     },
   ],
   webServer: {
-    command: 'node demo-orders/server.js',
+    command: 'npm run build:orders && node .orders-build/server.js',
     url: ordersURL,
     timeout: 15_000,
   },

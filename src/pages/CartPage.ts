@@ -1,9 +1,10 @@
+import type { Locator, Page } from '@playwright/test';
+
 export class CartPage {
-  /**
-   * @param {import('@playwright/test').Page} page
-   */
-  constructor(page) {
-    this.page = page;
+  readonly checkoutButton: Locator;
+  readonly cartItems: Locator;
+
+  constructor(page: Page) {
     this.checkoutButton = page.locator('[data-test="checkout"]');
     this.cartItems = page.locator('[data-test="inventory-item"]');
   }

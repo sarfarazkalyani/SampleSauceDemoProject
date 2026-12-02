@@ -4,7 +4,7 @@
 
 The SauceDemo suite tests the public storefront at `https://www.saucedemo.com`. The API, hybrid, iframe, and order network cases target the companion application at `http://127.0.0.1:4317`. The companion service stores orders in memory and is started by Playwright.
 
-Use Node.js 20 or later. Run `npm ci`, `npx playwright install`, and `npm test`. The [README](README.md) lists commands for individual suites. The [Playwright configuration](playwright.config.js) defines the browser projects and reporting.
+Use Node.js 20 or later. Run `npm ci`, `npx playwright install`, and `npm test`. The [README](README.md) lists commands for individual suites. The [Playwright configuration](playwright.config.ts) defines the browser projects and reporting.
 
 | Test area | Configured execution |
 | --- | --- |
@@ -34,7 +34,7 @@ Each local order fixture creates a unique order and deletes it after the test. E
 
 ### SD-01–04 — Sign-in and input validation
 
-Source [login.spec.js](tests/login.spec.js). Start each case in a fresh context. Use the public demo password from [users.js](test-data/users.js) except where specified.
+Source [login.spec.ts](tests/login.spec.ts). Start each case in a fresh context. Use the public demo password from [users.ts](test-data/users.ts) except where specified.
 
 | Case | Test steps | Expected results |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Source [login.spec.js](tests/login.spec.js). Start each case in a fresh context.
 
 ### SD-05–07 — Saved authentication, isolation, and logout
 
-Sources [global.setup.js](tests/global.setup.js) and [sauce-browser.spec.js](tests/sauce-browser.spec.js).
+Sources [global.setup.ts](tests/global.setup.ts) and [sauce-browser.spec.ts](tests/sauce-browser.spec.ts).
 
 | Case | Test steps | Expected results |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Sources [global.setup.js](tests/global.setup.js) and [sauce-browser.spec.js](tes
 
 ### SD-08–09 — Inventory and cart
 
-Source [inventory.spec.js](tests/inventory.spec.js). Start on inventory with the saved session.
+Source [inventory.spec.ts](tests/inventory.spec.ts). Start on inventory with the saved session.
 
 | Case | Test steps | Expected results |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Source [inventory.spec.js](tests/inventory.spec.js). Start on inventory with the
 
 ### SD-10–11 — Checkout
 
-Source [e2e-checkout.spec.js](tests/e2e-checkout.spec.js). Start from authenticated inventory, add **Sauce Labs Backpack**, open the cart, and select **Checkout**.
+Source [e2e-checkout.spec.ts](tests/e2e-checkout.spec.ts). Start from authenticated inventory, add **Sauce Labs Backpack**, open the cart, and select **Checkout**.
 
 | Case | Test steps | Expected results |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ Source [e2e-checkout.spec.js](tests/e2e-checkout.spec.js). Start from authentica
 
 ### SD-12 — X footer popup
 
-Source [sauce-browser.spec.js](tests/sauce-browser.spec.js). Use the saved session.
+Source [sauce-browser.spec.ts](tests/sauce-browser.spec.ts). Use the saved session.
 
 | Step | Action | Expected result |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ Source [sauce-browser.spec.js](tests/sauce-browser.spec.js). Use the saved sessi
 
 ## Orders API cases
 
-Source [orders-api.spec.js](tests/orders-api.spec.js). All paths are relative to the local Orders service. Money values in JSON are in cents. The sample order contains two units of product `backpack` at `2999` cents each.
+Source [orders-api.spec.ts](tests/orders-api.spec.ts). All paths are relative to the local Orders service. Money values in JSON are in cents. The sample order contains two units of product `backpack` at `2999` cents each.
 
 | Case | Test steps | Expected results |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ Source [orders-api.spec.js](tests/orders-api.spec.js). All paths are relative to
 
 ### HY-01 — Verify an embedded receipt and cancel through the UI
 
-Source [orders-hybrid.spec.js](tests/orders-hybrid.spec.js).
+Source [orders-hybrid.spec.ts](tests/orders-hybrid.spec.ts).
 
 | Step | Action | Expected result |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Source [orders-hybrid.spec.js](tests/orders-hybrid.spec.js).
 
 ## Orders network cases
 
-Source [orders-network.spec.js](tests/orders-network.spec.js). Recovery cases intercept only the first lookup so **Retry** reaches the local service.
+Source [orders-network.spec.ts](tests/orders-network.spec.ts). Recovery cases intercept only the first lookup so **Retry** reaches the local service.
 
 | Case | Test steps | Expected results |
 | --- | --- | --- |

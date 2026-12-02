@@ -1,3 +1,4 @@
+import type { Route } from '@playwright/test';
 import { test, expect } from '../src/fixtures/orderFixtures.js';
 
 test('shows the empty state for an empty order list', async ({ page }) => {
@@ -7,10 +8,12 @@ test('shows the empty state for an empty order list', async ({ page }) => {
   await expect(page.getByRole('article')).toHaveCount(0);
 });
 
-for (let [failure, handle] of [
+let retryCases: [string, (route: Route) => Promise<void>][] = [
   ['HTTP 500', route => route.fulfill({ status: 500, json: { code: 'INTERNAL_ERROR' } })],
   ['connection failure', route => route.abort('connectionfailed')],
-]) {
+];
+
+for (let [failure, handle] of retryCases) {
   test(`shows an error after ${failure} and recovers on retry`, async ({ page, order }) => {
     // Intercept the first attempt only so Retry reaches the real service.
     await page.route(`**/api/orders/${order.id}`, handle, { times: 1 });

@@ -1,18 +1,24 @@
+import type { Locator, Page } from '@playwright/test';
+
 export class InventoryPage {
-  /** @param {import('@playwright/test').Page} page */
-  constructor(page) {
+  readonly productSortSelect: Locator;
+  readonly inventoryItems: Locator;
+  readonly shoppingCartBadge: Locator;
+  readonly shoppingCartLink: Locator;
+
+  constructor(page: Page) {
     this.productSortSelect = page.locator('[data-test="product-sort-container"]');
     this.inventoryItems = page.locator('[data-test="inventory-item"]');
     this.shoppingCartBadge = page.locator('[data-test="shopping-cart-badge"]');
     this.shoppingCartLink = page.locator('[data-test="shopping-cart-link"]');
   }
 
-  async addItemToCart(itemName) {
+  async addItemToCart(itemName: string) {
     let item = this.inventoryItems.filter({ hasText: itemName });
     await item.getByRole('button', { name: 'Add to cart' }).click();
   }
 
-  async selectSortOption(value) {
+  async selectSortOption(value: 'lohi' | 'hilo') {
     await this.productSortSelect.selectOption(value);
   }
 
